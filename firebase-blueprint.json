@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile registering their role as either client or administrator",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique Firebase Authentication UID"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "name": {
+          "type": "string",
+          "description": "User full name"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["client", "admin"],
+          "description": "Role of the user in the system"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of creation"
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt"]
+    },
+    "Car": {
+      "title": "Car",
+      "description": "Car available in the rental fleet",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Car unique identifier"
+        },
+        "brand": {
+          "type": "string",
+          "description": "Make of the car"
+        },
+        "name": {
+          "type": "string",
+          "description": "Model and version name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed marketing and technical specification"
+        },
+        "pricePerDay": {
+          "type": "number",
+          "description": "Daily rental fare in Polish Zlotys (PLN)"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["SUV", "Sedan", "Sport", "Electric", "Compact"],
+          "description": "Vehicle class"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Web link to car illustration or placeholder"
+        },
+        "transmission": {
+          "type": "string",
+          "enum": ["manual", "automatic"],
+          "description": "Gearbox type"
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["electric", "petrol", "diesel", "hybrid"],
+          "description": "Type of fuel used"
+        },
+        "seats": {
+          "type": "number",
+          "description": "Number of passenger seats"
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Indicates if the car is currently ready for rent"
+        },
+        "isUnderMaintenance": {
+          "type": "boolean",
+          "description": "Indicates if the car is in workshop repair"
+        }
+      },
+      "required": ["brand", "name", "pricePerDay", "category", "transmission", "fuelType", "seats", "isAvailable", "isUnderMaintenance"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Car hire reservation schedule details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Reservation code"
+        },
+        "carId": {
+          "type": "string",
+          "description": "Identifier of the associated car"
+        },
+        "carName": {
+          "type": "string",
+          "description": "Model name of the car for quick display value"
+        },
+        "carImage": {
+          "type": "string",
+          "description": "Thumbnail image link for summaries"
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of the renting user"
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email of the renting client"
+        },
+        "userName": {
+          "type": "string",
+          "description": "Full name of the renting client"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Arrival and start date of booking in format YYYY-MM-DD"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Return and end date of booking in format YYYY-MM-DD"
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Total checkout price in PLN"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "Approval progression status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Booking submission timestamp"
+        }
+      },
+      "required": ["carId", "carName", "userId", "userEmail", "startDate", "endDate", "totalPrice", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user roles and profile details"
+    },
+    "/cars/{carId}": {
+      "schema": "Car",
+      "description": "Fleet catalog database"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Rental reservations logs"
+    }
+  }
+}

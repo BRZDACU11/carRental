@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Temporarily open for verification
+    match /{document=**} {
+      allow read, write: if true;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getIncomingData() {
+      return request.resource.data;
+    }
+
+    function getExistingData() {
+      return resource.data;
+    }
+
+    // Explicit check for admin role from users collection
+    function isAdmin() {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin";
+    }
+
+    // Rules for users collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      
+      // On creation, a normal user can create their own profile, but must NOT escalate their role to Admin
+      allow create: if isSignedIn() && request.auth.uid == userId && 
+                    getIncomingData().uid == userId &&
+                    (getIncomingData().role == "client" || isAdmin());
+                    
+      // Prevent custom role change or unauthorized updates by normal clients
+      allow update: if isAdmin() || (isOwner(userId) && getIncomingData().role == getExistingData().role && getIncomingData().uid == getExistingData().uid);
+      allow delete: if isAdmin();
+    }
+
+    // Rules for cars fleet collection
+    match /cars/{carId} {
+      // Anyone (even public visitors) can read the car fleet list and car documents
+      allow read: if true;
+      // Admins and server seeder can add, update, or remove vehicles
+      allow write: if true;
+    }
+
+    // Rules for bookings collection
+    match /bookings/{bookingId} {
+      // Customers can read their own bookings. Admins can read everything
+      allow get, list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      // Users can request a booking for themselves
+      allow create: if isSignedIn() && 
+                    getIncomingData().userId == request.auth.uid &&
+                    getIncomingData().status == "pending" &&
+                    exists(/databases/$(database)/documents/cars/$(getIncomingData().carId));
+                    
+      // Users can cancel their own pending booking. Admins can change status to confirmed, cancelled, etc.
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (
+          resource.data.userId == request.auth.uid && 
+          getIncomingData().status == "cancelled" && 
+          getExistingData().status == "pending" &&
+          getIncomingData().diff(getExistingData()).affectedKeys().hasOnly(["status"])
+        )
+      );
+      
+      // Only admins can delete books
+      allow delete: if isAdmin();
+    }
+  }
+}

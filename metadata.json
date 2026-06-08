@@ -1,0 +1,6 @@
+{
+  "name": "Wypożyczalnia Samochodów",
+  "description": "W pełni funkcjonalna aplikacja do zarządzania i rezerwacji floty samochodów z panelem klienta i administratora.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
